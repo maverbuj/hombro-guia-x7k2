@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>John Shoulder Guide</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Shoulder Guide">
+<meta name="theme-color" content="#0b5d43">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--ink:#14201a;--muted:#46564d;--accent:#0b5d43;--accent2:#e7f2ec;--warn:#8a4b00;--warnbg:#fff3df;--line:#c9d6ce;--danger:#8c1d18;--dangerbg:#fdecea}
+@media(prefers-color-scheme:dark){:root{--bg:#101613;--card:#1a211d;--ink:#f2f6f3;--muted:#c2cec6;--accent:#7fd6ae;--accent2:#22352b;--warn:#ffcf8a;--warnbg:#3a2c14;--line:#3a4740;--danger:#ffb4ab;--dangerbg:#3d1d1a}}
+*{box-sizing:border-box}
+html{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:3px solid var(--line);padding:.6rem .8rem}
+.langrow{display:flex;gap:.45rem;flex-wrap:nowrap;align-items:stretch}
+.langrow button{flex:1 1 0;min-width:0;min-height:3.4rem;font-size:.95rem;line-height:1.25;font-weight:700;border:3px solid var(--line);border-radius:1rem;background:var(--card);color:var(--ink);cursor:pointer;padding:.4rem .2rem;white-space:nowrap}
+.langrow button[aria-pressed="true"]{background:var(--accent2);border-color:var(--accent)}
+.langrow .size{flex:0 0 3.1rem}
+main{max-width:52rem;margin:0 auto;padding:1rem .9rem 3rem}
+h1{font-size:1.9rem;line-height:1.2;margin:.4rem 0 .6rem}
+h2{font-size:1.55rem;line-height:1.25;margin:1.4rem 0 .5rem}
+h3{font-size:1.25rem;margin:1.1rem 0 .35rem}
+p,li{font-size:1.08rem}
+.card{background:var(--card);border:2px solid var(--line);border-radius:1.2rem;padding:1rem 1.1rem;margin:1rem 0}
+.next{border:4px solid var(--accent);background:var(--accent2)}
+.warn{background:var(--warnbg);border-color:var(--warn)}
+.danger{background:var(--dangerbg);border-color:var(--danger)}
+.bigbtn{display:block;width:100%;text-align:left;min-height:4rem;font-size:1.2rem;font-weight:700;padding:.9rem 1rem;margin:.6rem 0;border-radius:1.1rem;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none}
+.bigbtn small{display:block;font-weight:400;font-size:1rem;color:var(--muted);margin-top:.2rem}
+.call{background:var(--accent);color:#fff;border-color:var(--accent);text-align:center}
+@media(prefers-color-scheme:dark){.call{color:#0c1712}}
+.audiobtn{background:var(--accent2);border-color:var(--accent);text-align:center}
+ul,ol{padding-left:1.4rem}li{margin:.45rem 0}
+.task{display:flex;gap:.9rem;align-items:flex-start}
+.task input[type=checkbox]{width:2.6rem;height:2.6rem;flex:0 0 2.6rem;margin-top:.2rem;accent-color:var(--accent)}
+.task.done h3{text-decoration:line-through}
+.script{background:var(--accent2);border-radius:.9rem;padding:.8rem 1rem;font-size:1.08rem}
+textarea{width:100%;min-height:7rem;font-size:1.1rem;padding:.8rem;border-radius:.9rem;border:3px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit}
+label{font-weight:700;font-size:1.1rem;display:block;margin:.8rem 0 .4rem}
+a{color:var(--accent);font-weight:600}
+.src{font-size:1rem}
+.progress{font-size:1.15rem;font-weight:700}
+.hidden{display:none}
+.back{min-height:3.2rem;font-size:1.1rem;font-weight:700;border-radius:1rem;border:3px solid var(--line);background:var(--card);color:var(--ink);padding:.5rem 1rem;cursor:pointer}
+.num{font-size:1.7rem;font-weight:800}
+footer{color:var(--muted);font-size:.95rem;padding:1rem;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<div class="langrow">
+<button id="btnEn" aria-pressed="true">🇺🇸<br>English</button>
+<button id="btnEs" aria-pressed="false">🇪🇸<br>Español</button>
+<button class="size" id="btnMinus" aria-label="Smaller text">A−</button>
+<button class="size" id="btnPlus" aria-label="Bigger text">A+</button>
+</div>
+</header>
+<main id="app"></main>
+<footer id="foot"></footer>
+<script>
+var store={get:function(k,d){try{var v=localStorage.getItem("jsg-"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem("jsg-"+k,JSON.stringify(v))}catch(e){}}};
+var lang=store.get("lang","en"), scale=store.get("scale",20), checks=store.get("checks",{}), notes=store.get("notes",{});
+var section="start", audio=null, playingId=null;
+
+var T={
+en:{foot:"Decision support for John, Gutty, Karina, and Matias. This guide does not replace medical advice. Updated December 18, 2026.",
+back:"← Back to menu",play:"▶ Listen",playing:"⏸ Playing… Tap to pause",call:"📞 Call",
+startTitle:"John's shoulder: start here",startIntro:"Hello John and Gutty. There is no rush and no decision to make today. We take this one step at a time, together.",
+nextTitle:"One clear next step",nextBody:"Book the second opinions. Three shoulder opinions in parallel, plus cardiology and a therapy evaluation. Gutty's task list has the exact words to say on each call.",
+nextBtn:"Go to Gutty's tasks",menu:"Choose a section",
+menuItems:[["today","Where we are today","Short update, with audio"],["best","Best course","Our recommended plan, with audio"],["tasks","Gutty's tasks","Step by step, check off as you go"],["contacts","Doctors and contacts","Tap a number to call"],["appointments","Upcoming appointments","What is booked, and what is not"],["know","What we know","What the MRI showed, and what is still unknown"],["options","Options with honest numbers","Therapy, repair, or replacement"],["research","Research summaries","Evidence with sources"],["questions","Questions for doctors","Bring these to every visit"],["care","Care and rides plan","Support for every path"],["bring","What to bring","Checklist for appointments"],["notes","Notes and questions","Write here, send to Matias"]],
+todayTitle:"Where We Are Today",todayDate:"Friday, December 18, 2026. This page is refreshed daily. Facts only.",
+todayStandTitle:"Where we stand",todayIntro:"John, you are doing the right thing by getting clear information before any surgery decision. Here is where things stand today.",
+today:["You do not need to go to any appointment today. You confirmed yesterday that there is no appointment with Dr. Blank today, Friday, and no appointment with Dr. Annunziata has been booked yet.","Your right shoulder MRI from December 1 shows a large tear of two tendons. The tear measures 4.2 by 4.5 centimeters.","On December 10, Dr. Lee at OrthoVirginia proposed a reverse shoulder replacement. The surgery is not scheduled. There is no date, and the order says \"Routine.\" That means we have time to decide well.","Yesterday you and Gutty clarified how we got here: your primary care doctor, Dr. Motameni, recommended the MRI and then the OrthoVirginia booking on Meadow Road, which gave you Dr. Lee. Dr. Lee first saw you for a cortisone shot in the shoulder. We still want to note when that was and how it felt, so we will ask together today.","The MRI images themselves are complete and verified: 245 images the surgeons can re-read. The September 29 disc turned out to be a lower-back MRI, not a shoulder study, and both discs opened without any code, so that question is closed.","No second-opinion appointments are booked yet, and no physical therapy has started yet. A supervised therapy program is one of the options we will compare fairly.","Your heart visit on December 9 was a routine follow-up. Before any surgery, the heart team needs to give input and a clear plan for your medicines, including Eliquis.","We know you do best with structured support and scheduled therapy, with rides arranged. Every option we compare will include a support and transport plan, so you are never asked to manage recovery alone.","Because you use a walker or cane, any surgery plan must include a safe mobility plan for the weeks in a sling. We will ask each surgeon for that plan in writing before any date is set."],
+todayNextTitle:"What happens next",todayNext:["Matias plans to visit today, Friday, to go through the shoulder questions together in person and record the answers, including Gutty's medicines and doctor list.","We ask OrthoVirginia for Dr. Lee's December 10 visit note and the CT status.","We book second opinions: Dr. Najarian at Inova for an independent view, and one OrthoVirginia check with Dr. Novak or Dr. Annunziata.","We ask cardiology for heart input, lab results, and a medicine plan.","We arrange a supervised therapy evaluation so John can start structured, scheduled sessions with transport by Gutty or Uber.","We compare all opinions together, then John decides."],
+todayStepTitle:"One clear next step",todayStep:"Rest today, John. There is no appointment to attend. When Matias visits today, we will go through the questions together, slowly and in order. Gutty, if it is easy, please have the medicine list and doctor list handy. After today's visit, the next call is to OrthoVirginia for the December 10 visit note and CT status.",
+todayNoteTitle:"A note for John",todayNote:"John, there is no rush today and no decision to make today. Your job is only to rest, keep using your walker or cane safely, and tell us how the shoulder feels. We will handle the calls, the rides, and the paperwork step by step, and we will bring you clear choices with honest numbers. You have a team around you, and we will move at a pace that keeps you safe.",
+redTitle:"Red flags: call sooner if",red:["Weakness gets worse week by week, or you suddenly cannot lift the arm","The shoulder is hot, red, swollen, or you have fever","New numbness or weakness spreads into the hand","A deformed shoulder or arm that will not move after a fall: same-day emergency care","A cold, pale, blue, or pulseless hand: same-day emergency care","Chest pressure, shortness of breath, or pain spreading to the jaw or back: call emergency services"],
+bestTitle:"Best course",
+best:["Do not schedule surgery yet. There is no date and no emergency in the papers we have.","Get three shoulder opinions in parallel: Dr. Najarian (independent), Dr. Novak or Dr. Annunziata at OrthoVirginia, and a clarification from Dr. Lee only if it does not delay the others. Book all, keep the earliest dates, and ask each office for the cancellation list.","In parallel, book cardiology input and a supervised therapy and mobility evaluation.","Try structured, supervised rehabilitation with checkpoints at 6 and 12 weeks, unless a surgeon shows a reason not to.","Compare all opinions together, with honest numbers. Then John decides."],
+gatesTitle:"Five gates before any surgery date",gates:["A surgeon explains in writing how far the tendon has pulled back, the muscle quality, and the arthritis grade","Cardiology gives clearance and a written medicine plan","Blood sugar (A1c) is known","A sling-period mobility plan is tested, safe with a walker or cane","Support and rides are arranged that do not depend on Gutty physically helping"],
+bestNote:"Surgery gets a date only when all five gates are green. That protects John and keeps every option open.",
+tasksTitle:"Gutty's step-by-step tasks",tasksIntro:"One call at a time. Check the box when done. Your check marks and notes save on this phone.",
+progress:function(a,b){return a+" of "+b+" done. Good work, Gutty."},
+say:"Words to say:",tasks:[
+{t:"Call OrthoVirginia: records, CT status, and book Dr. Novak or Dr. Annunziata",p:"703-810-5217",s:"Hello, I am calling for John. Dr. Lee proposed a reverse shoulder replacement on December 10. Before scheduling, we are getting second opinions. Please send us the December 10 visit note, tell us the CT status, and book the soonest second opinion with Dr. Novak or Dr. Annunziata. Please add us to the cancellation list. Does the doctor still operate on shoulders for patients over 80?"},
+{t:"Book Dr. Najarian at Inova (independent opinion)",p:"571-472-6464",s:"Hello, I am calling for John, who is over 80. His MRI shows a large tear of two tendons, and a reverse replacement was proposed. We would like the soonest independent second opinion with Dr. Najarian. Please add us to the cancellation list. What should we bring, and can Matias send the MRI images before the visit?"},
+{t:"Ask cardiology for input much sooner than June",p:"571-472-2900",s:"Hello, I am calling for John. A shoulder replacement has been proposed, but no date is set. Before any decision we need heart input: heart strength, valve severity, a written medicine plan, and blood sugar (A1c) testing. His next visit is in June 2027, which is too late for this decision. Can we be seen sooner, or get a phone review?"},
+{t:"Book a supervised therapy and mobility evaluation",p:"703-348-4738",s:"Hello, I am calling for John. We would like a supervised therapy and mobility evaluation for his right shoulder. He uses a walker or cane, so we also need a safe mobility plan if he ever wears a sling. Is there a Spanish-speaking therapist? What is the cost per visit?"},
+{t:"Confirm insurance and interpreter on every booking",s:"Does the plan cover a second opinion, the CT scan, and therapy visits? Is a referral needed? Can a Spanish interpreter be arranged for the visit?"},
+{t:"Matias sends the MRI images to each office before the visit",s:"Tell Matias each appointment date. He sends the records directly to the office, so John and Gutty do not carry discs or papers."},
+{t:"Prepare the visit folder (see What to bring)",s:"Insurance cards, photo ID, medicine list, and the questions page from this guide."},
+{t:"At each visit: ask the questions and write the answers",s:"Use the Questions for doctors section. Write answers in Notes, then send them to Matias with one tap."},
+{t:"Compare the opinions together as a family",s:"No decision at the doctor's office. We compare at home, calmly, with the honest numbers."},
+{t:"Decide together, only when the five gates are green",s:"See Best course. If a gate is not green, we fix that first. There is no rush."}],
+contactsTitle:"Doctors and contacts",contactsIntro:"Tap a green button to call. Have the insurance cards ready.",
+contacts:[
+["Dr. Najarian — Inova Sports Medicine","Independent shoulder second opinion. Book first.","571-472-6464"],
+["OrthoVirginia (Dr. Lee, Dr. Novak, Dr. Annunziata)","Records, CT status, second opinion booking. If this number does not book shoulder visits, ask which number does; another listed number is 703-277-2663.","703-810-5217"],
+["Inova Cardiology","Heart input, medicine plan, blood sugar testing.","571-472-2900"],
+["OrthoVirginia Therapy","Supervised therapy and mobility evaluation.","703-348-4738"],
+["Dr. Blank — Fairfax ENT","Ear, nose, and throat doctor. Not the shoulder surgeon. No Friday appointment.","703-573-3687"],
+["Tysons Corner Diagnostic Imaging","Shoulder MRI from December 1. Matias coordinates sending images.","703-356-4900"]],
+apptTitle:"Upcoming appointments",
+appt:[["Shoulder second opinions","Not booked yet. This is the next step: Dr. Najarian, plus Dr. Novak or Dr. Annunziata. Dr. Annunziata is not booked yet."],
+["Friday, December 18","No appointment. John confirmed there is no visit with Dr. Blank that day."],
+["Shoulder surgery","Not scheduled. No date. Marked routine."],
+["Shoulder CT scan","Ordered December 10. Status not confirmed yet. Task 1 asks about it."],
+["Cardiology","Routine follow-up booked Friday, June 4, 2027 at 11:30 AM. That is too late for this decision, so we ask for sooner input (Task 3)."],
+["Therapy evaluation","Not booked yet. Task 4 books it."]],
+knowTitle:"What we know",mriTitle:"What the MRI showed",
+mri:["A large tear of two tendons in the right shoulder, about 4.2 by 4.5 centimeters. That is a large tear (large is 3 to 5 cm).","Some muscle change: moderate in one muscle, mild in another. Muscle quality helps predict whether a repair can heal.","Partial tears of two more tendons."],
+unknownTitle:"What is not known yet (each surgeon must answer)",
+unknown:["How far the tendon has pulled back (retraction)","The tangent sign and full muscle grades","The arthritis grade. There is no shoulder X-ray in the records yet","Blood sugar (A1c) and heart strength (ejection fraction)","How high John can lift the arm today, and his top goals in his own words"],
+knowNote:"These unknowns are exactly why second opinions come before any surgery date. A repair, a replacement, and therapy are very different paths, and the right one depends on these answers.",
+optTitle:"Options with honest numbers",optIntro:"No study enrolled only people over 80, so numbers come from nearby age groups and selected patients. Treat them as guidance, not promises.",
+options:[
+["1. Supervised rehabilitation first","Structured therapy for 6 to 12 weeks, then re-measure pain, lifting, and daily tasks. In a study of 452 people with gradual tears, more than 70% had not needed surgery at 10 years. No anesthesia, no sling, no driving ban. Trade-off: unrepaired tears can enlarge over years, and strength gain may be modest."],
+["2. One steroid injection plus therapy","Can ease pain for a short time. Repeated injections may harm the tendon and affect later repair. Ask the surgeon about timing if surgery is possible."],
+["3. Arthroscopic repair","Stitches the tendon back to bone and keeps the natural joint. At age 80 and over, about 1 in 3 repairs shows a retear on imaging by 6 months, though many people still feel much better. Sling about 4 to 6 weeks, driving often 6 to 8 weeks for a right shoulder, recovery over 6 to 12 months."],
+["4. Reverse shoulder replacement","Replaces the joint so the shoulder muscle can lift the arm without a working tendon. Mainly for irreparable tears with arthritis or major loss of lifting. In selected patients 80 and over: 93% satisfied, pain about 1.1 out of 10, lifting to about 129 degrees, adverse events 3.5%. Bigger operation, lifelong lifting limits, and rotation stays limited."]],
+resTitle:"Research summaries",resIntro:"Plain-language evidence. Tap a source to read more.",
+research:[
+["Both therapy and surgery can help","For small-to-medium tears, both physical therapy and surgery significantly improve pain and function (strong evidence, AAOS 2025 guideline).","AAOS OrthoGuidelines 2025","https://www.orthoguidelines.org/topic?id=1051&tab=by_strength"],
+["Therapy first often avoids surgery","In the MOON study (452 people, gradual tears, 6 to 12 weeks of therapy), more than 70% had not needed surgery at 10 years.","Kuhn et al., Journal of Bone and Joint Surgery 2024","http://pubmed.ncbi.nlm.nih.gov/38980920"],
+["Healing gets harder with age","In 1,600 repairs checked at 6 months, retear was 25% at ages 70 to 79 and 34% at age 80 and over.","Diebold et al., Journal of Bone and Joint Surgery 2017","https://pubmed.ncbi.nlm.nih.gov/28719559/"],
+["Older adults who have repair often improve","At age 70 and over, pain improved from 5.5 to 1.3 out of 10 on average; retear was 27.1% among those imaged. These were selected surgical candidates.","Altintas et al., American Journal of Sports Medicine 2020","https://pubmed.ncbi.nlm.nih.gov/31038992/"],
+["Reverse replacement after 80","Selected patients 80 and over: 93% satisfied, pain about 1.1 out of 10, forward lifting about 129 degrees, adverse events 3.5%, revisions 0.8%.","Journal of Shoulder and Elbow Surgery, age 80+ study","https://www.jshoulderelbow.org/article/S1058-2746(21)00826-0/fulltext"],
+["Serious complications are uncommon","In 11,314 repairs, 30-day complications were 1.3%, infection 0.56%, readmission 1.16%. Age over 65 raised risk, so heart and medicine planning matters.","Arthroscopy, national database analysis","https://pubmed.ncbi.nlm.nih.gov/29305290/"],
+["Many tears cause no symptoms","About 40% of people over 75 have a full-thickness tear without symptoms. An MRI tear alone does not mean surgery is required.","Frontiers in Public Health 2023","https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2022.1060700/full"]],
+qTitle:"Questions for doctors",qIntro:"Ask these at every second opinion. Write the answers in Notes.",
+questions:["Show us on the MRI: which tendons, how big, how far pulled back, muscle quality, arthritis grade?","Is the tear reparable, borderline, or irreparable? Why?","What are all reasonable paths: therapy, injection, repair, replacement?","What happens if we wait 6 to 12 weeks and try supervised therapy first? What could be lost?","How many repairs and reverse replacements do you do each year in patients over 80?","For a tear like this at John's age, what retear rate do you quote?","What are John's personal risks with his heart condition and medicines? Who gives the medicine plan?","How long in a sling? When can he drive? What lifting limits, and for how long?","He uses a walker or cane. What is the safe mobility plan during sling weeks?","What support at home and rides will we need, week by week?","What change should make us call you sooner?","Will you put your recommendation and grading in writing for the family?"],
+careTitle:"Care and rides plan",
+care:["Every path includes scheduled support and rides. John is never asked to manage recovery alone, and Gutty is not expected to physically lift or support him.","Therapy path: scheduled supervised sessions with rides arranged (Gutty or Uber), home exercises as the therapist directs, re-measure at 6 and 12 weeks.","Repair or replacement path: sling about 4 to 6 weeks, daily help at home for the first 1 to 2 weeks, driving help about 6 weeks, therapy visits 1 to 2 times a week for about 3 months.","Before any surgery: test the sling mobility plan with the walker or cane, arrange rides and home help, and confirm who to call day or night.","Ask each office about Spanish interpreters, therapy locations near home, and visit costs before booking."],
+bringTitle:"What to bring to appointments",bringIntro:"Matias sends records and MRI images to offices directly. John and Gutty only bring these:",
+bring:["Insurance cards","Photo ID","Medicine list (names only is fine; bring the bottles if unsure)","This guide on the phone, open to Questions for doctors","Glasses and hearing aids, charged phone","Walker or cane, as usual"],
+bringNote:"If an office asks for records or images, tell Matias. He sends them. You do not need to carry discs.",
+notesTitle:"Notes and questions",notesIntro:"Write anything here: questions, answers from doctors, how the shoulder feels. Notes save on this phone. Tap the green button to send them to Matias on WhatsApp (choose Matias in WhatsApp).",
+notesLabel:"Your notes",sendWa:"Send notes to Matias on WhatsApp",saved:"Saved on this phone."},
+es:{foot:"Apoyo para decidir, para John, Gutty, Karina y Matias. Esta guía no reemplaza el consejo médico. Actualizada el 18 de diciembre de 2026.",
+back:"← Volver al menú",play:"▶ Escuchar",playing:"⏸ Reproduciendo… Toque para pausar",call:"📞 Llamar",
+startTitle:"El hombro de John: empiece aquí",startIntro:"Hola John y Gutty. No hay prisa y hoy no hay que decidir nada. Vamos paso a paso, juntos.",
+nextTitle:"Un próximo paso claro",nextBody:"Reservar las segundas opiniones. Tres opiniones de hombro en paralelo, más cardiología y una evaluación de terapia. La lista de tareas de Gutty tiene las palabras exactas para cada llamada.",
+nextBtn:"Ir a las tareas de Gutty",menu:"Elija una sección",
+menuItems:[["today","Dónde estamos hoy","Resumen corto, con audio"],["best","Mejor camino","Nuestro plan recomendado, con audio"],["tasks","Tareas de Gutty","Paso a paso, marque al terminar"],["contacts","Médicos y contactos","Toque un número para llamar"],["appointments","Próximas citas","Qué está reservado y qué no"],["know","Lo que sabemos","Qué mostró la resonancia y qué falta"],["options","Opciones con números honestos","Terapia, reparación o reemplazo"],["research","Resúmenes de investigación","Evidencia con fuentes"],["questions","Preguntas para los médicos","Llévelas a cada visita"],["care","Plan de cuidado y transporte","Apoyo para cada camino"],["bring","Qué llevar","Lista para las citas"],["notes","Notas y preguntas","Escriba aquí, envíe a Matias"]],
+todayTitle:"Dónde estamos hoy",todayDate:"Viernes, 18 de diciembre de 2026. Esta página se actualiza cada día. Solo hechos.",
+todayStandTitle:"Dónde estamos",todayIntro:"John, usted está haciendo lo correcto al buscar información clara antes de cualquier decisión de cirugía. Así están las cosas hoy.",
+today:["Hoy no necesita ir a ninguna cita. Ayer usted confirmó que hoy, viernes, no hay cita con la Dra. Blank, y todavía no se ha reservado ninguna cita con el Dr. Annunziata.","Su resonancia del hombro derecho del 1 de diciembre muestra un desgarro grande de dos tendones. El desgarro mide 4.2 por 4.5 centímetros.","El 10 de diciembre, el Dr. Lee, de OrthoVirginia, propuso un reemplazo inverso de hombro. La cirugía no está programada. No hay fecha, y la orden dice \"Routine\" (de rutina). Eso significa que tenemos tiempo para decidir bien.","Ayer usted y Gutty aclararon cómo llegamos aquí: su médica de atención primaria, la Dra. Motameni, recomendó la resonancia y luego la cita de OrthoVirginia en Meadow Road, que les dio al Dr. Lee. El Dr. Lee lo vio primero para una inyección de cortisona en el hombro. Todavía queremos anotar cuándo fue y cómo se sintió, así que lo preguntaremos juntos hoy.","Las imágenes de la resonancia están completas y verificadas: 245 imágenes que los cirujanos pueden releer. El disco del 29 de septiembre resultó ser una resonancia de la espalda baja, no un estudio de hombro, y ambos discos se abrieron sin ningún código, así que esa pregunta está cerrada.","Todavía no hay segundas opiniones reservadas, y todavía no ha empezado fisioterapia. Un programa de terapia supervisada es una de las opciones que compararemos con justicia.","Su visita del corazón del 9 de diciembre fue un control de rutina. Antes de cualquier cirugía, el equipo del corazón debe dar su opinión y un plan claro para sus medicinas, incluido Eliquis.","Sabemos que usted funciona mejor con apoyo estructurado y terapia programada, con transporte organizado. Cada opción que comparemos incluirá un plan de apoyo y transporte, para que nunca tenga que manejar la recuperación solo.","Como usted usa andador o bastón, cualquier plan de cirugía debe incluir un plan seguro de movilidad para las semanas con cabestrillo. Pediremos ese plan por escrito a cada cirujano antes de fijar cualquier fecha."],
+todayNextTitle:"Qué sigue",todayNext:["Matias planea visitarlos hoy, viernes, para repasar juntos en persona las preguntas del hombro y grabar las respuestas, incluida la lista de medicinas y de doctores de Gutty.","Pedimos a OrthoVirginia la nota de la visita del 10 de diciembre del Dr. Lee y el estado de la tomografía.","Reservamos segundas opiniones: el Dr. Najarian, de Inova, para una visión independiente, y un control en OrthoVirginia con el Dr. Novak o el Dr. Annunziata.","Pedimos a cardiología su opinión sobre el corazón, resultados de laboratorio y un plan de medicinas.","Organizamos una evaluación de terapia supervisada para que John empiece sesiones estructuradas y programadas, con transporte de Gutty o Uber.","Comparamos todas las opiniones juntos, y luego John decide."],
+todayStepTitle:"Un próximo paso claro",todayStep:"Descanse hoy, John. No hay ninguna cita a la que asistir. Cuando Matias los visite hoy, repasaremos las preguntas juntos, despacio y en orden. Gutty, si es fácil, por favor tenga a mano la lista de medicinas y la lista de doctores. Después de la visita de hoy, la próxima llamada es a OrthoVirginia para pedir la nota de la visita del 10 de diciembre y el estado de la tomografía.",
+todayNoteTitle:"Una nota para John",todayNote:"John, hoy no hay prisa y no hay ninguna decisión que tomar hoy. Su única tarea es descansar, seguir usando su andador o bastón con seguridad, y decirnos cómo se siente el hombro. Nosotros nos encargaremos de las llamadas, el transporte y los papeles paso a paso, y le traeremos opciones claras con números honestos. Usted tiene un equipo a su alrededor, y avanzaremos a un ritmo que lo mantenga seguro.",
+redTitle:"Señales de alarma: llame antes si",red:["La debilidad empeora semana a semana, o de repente no puede levantar el brazo","El hombro está caliente, rojo, hinchado, o tiene fiebre","Nuevo adormecimiento o debilidad se extiende hasta la mano","Un hombro o brazo deformado que no se mueve después de una caída: atención de emergencia el mismo día","Una mano fría, pálida, azul o sin pulso: atención de emergencia el mismo día","Presión en el pecho, falta de aire, o dolor que se extiende a la mandíbula o la espalda: llame a emergencias"],
+bestTitle:"Mejor camino",
+best:["No programar cirugía todavía. No hay fecha y en los papeles no hay ninguna emergencia.","Pedir tres opiniones de hombro en paralelo: Dr. Najarian (independiente), Dr. Novak o Dr. Annunziata en OrthoVirginia, y una aclaración del Dr. Lee solo si no retrasa a los demás. Reserve todas, quédese con las fechas más cercanas y pida la lista de cancelaciones en cada oficina.","En paralelo, reserve la opinión de cardiología y una evaluación de terapia supervisada y movilidad.","Probar rehabilitación supervisada y estructurada, con controles a las 6 y 12 semanas, salvo que un cirujano muestre una razón para no hacerlo.","Comparar todas las opiniones juntos, con números honestos. Después decide John."],
+gatesTitle:"Cinco puertas antes de cualquier fecha de cirugía",gates:["Un cirujano explica por escrito cuánto se retrajo el tendón, la calidad del músculo y el grado de artritis","Cardiología da su autorización y un plan de medicinas por escrito","Se conoce el azúcar en sangre (A1c)","Se prueba un plan de movilidad con cabestrillo, seguro con andador o bastón","Se organizan apoyo y transporte que no dependan de que Gutty ayude físicamente"],
+bestNote:"La cirugía tendrá fecha solo cuando las cinco puertas estén en verde. Eso protege a John y mantiene abiertas todas las opciones.",
+tasksTitle:"Tareas paso a paso para Gutty",tasksIntro:"Una llamada a la vez. Marque la casilla al terminar. Sus marcas y notas se guardan en este teléfono.",
+progress:function(a,b){return a+" de "+b+" hechas. Buen trabajo, Gutty."},
+say:"Palabras para decir:",tasks:[
+{t:"Llame a OrthoVirginia: registros, estado de la tomografía y reserve con el Dr. Novak o el Dr. Annunziata",p:"703-810-5217",s:"Hola, llamo por John. El Dr. Lee propuso un reemplazo inverso de hombro el 10 de diciembre. Antes de programar, estamos pidiendo segundas opiniones. Por favor envíennos la nota de la visita del 10 de diciembre, díganos el estado de la tomografía y reserven la segunda opinión más cercana con el Dr. Novak o el Dr. Annunziata. Por favor agréguennos a la lista de cancelaciones. ¿El doctor todavía opera hombros en pacientes mayores de 80 años?"},
+{t:"Reserve con el Dr. Najarian en Inova (opinión independiente)",p:"571-472-6464",s:"Hola, llamo por John, que tiene más de 80 años. Su resonancia muestra un desgarro grande de dos tendones y se propuso un reemplazo inverso. Queremos la segunda opinión independiente más cercana con el Dr. Najarian. Por favor agréguennos a la lista de cancelaciones. ¿Qué debemos llevar, y puede Matias enviar las imágenes de la resonancia antes de la visita?"},
+{t:"Pida a cardiología una opinión mucho antes de junio",p:"571-472-2900",s:"Hola, llamo por John. Se propuso un reemplazo de hombro, pero no hay fecha. Antes de decidir necesitamos la opinión del corazón: fuerza del corazón, gravedad de la válvula, un plan de medicinas por escrito y análisis de azúcar en sangre (A1c). Su próxima visita es en junio de 2027, demasiado tarde para esta decisión. ¿Podemos venir antes o tener una revisión por teléfono?"},
+{t:"Reserve una evaluación de terapia supervisada y movilidad",p:"703-348-4738",s:"Hola, llamo por John. Queremos una evaluación de terapia supervisada y movilidad para su hombro derecho. Él usa andador o bastón, así que también necesitamos un plan seguro de movilidad si alguna vez usa cabestrillo. ¿Hay un terapeuta que hable español? ¿Cuál es el costo por visita?"},
+{t:"Confirme seguro e intérprete en cada reserva",s:"¿El plan cubre una segunda opinión, la tomografía y las visitas de terapia? ¿Hace falta un referido? ¿Se puede organizar un intérprete de español para la visita?"},
+{t:"Matias envía las imágenes de la resonancia a cada oficina antes de la visita",s:"Diga a Matias cada fecha de cita. Él envía los registros directamente a la oficina, para que John y Gutty no carguen discos ni papeles."},
+{t:"Prepare la carpeta de la visita (vea Qué llevar)",s:"Tarjetas del seguro, identificación con foto, lista de medicinas y la página de preguntas de esta guía."},
+{t:"En cada visita: haga las preguntas y escriba las respuestas",s:"Use la sección Preguntas para los médicos. Escriba las respuestas en Notas y envíelas a Matias con un toque."},
+{t:"Comparen las opiniones juntos en familia",s:"Ninguna decisión en la oficina del médico. Comparamos en casa, con calma, con los números honestos."},
+{t:"Decidan juntos, solo cuando las cinco puertas estén en verde",s:"Vea Mejor camino. Si una puerta no está en verde, primero la arreglamos. No hay prisa."}],
+contactsTitle:"Médicos y contactos",contactsIntro:"Toque un botón verde para llamar. Tenga listas las tarjetas del seguro.",
+contacts:[
+["Dr. Najarian — Inova Sports Medicine","Segunda opinión independiente de hombro. Reserve primero.","571-472-6464"],
+["OrthoVirginia (Dr. Lee, Dr. Novak, Dr. Annunziata)","Registros, estado de la tomografía, reserva de segunda opinión. Si este número no reserva visitas de hombro, pregunte qué número lo hace; otro número listado es 703-277-2663.","703-810-5217"],
+["Inova Cardiology","Opinión del corazón, plan de medicinas, análisis de azúcar.","571-472-2900"],
+["OrthoVirginia Therapy","Evaluación de terapia supervisada y movilidad.","703-348-4738"],
+["Dra. Blank — Fairfax ENT","Médica de oído, nariz y garganta. No es la cirujana de hombro. No hay cita el viernes.","703-573-3687"],
+["Tysons Corner Diagnostic Imaging","Resonancia de hombro del 1 de diciembre. Matias coordina el envío de imágenes.","703-356-4900"]],
+apptTitle:"Próximas citas",
+appt:[["Segundas opiniones de hombro","Todavía no reservadas. Es el próximo paso: Dr. Najarian, más Dr. Novak o Dr. Annunziata. El Dr. Annunziata todavía no está reservado."],
+["Viernes 18 de diciembre","No hay cita. John confirmó que ese día no hay visita con la Dra. Blank."],
+["Cirugía de hombro","No programada. Sin fecha. Marcada de rutina."],
+["Tomografía de hombro","Ordenada el 10 de diciembre. Estado aún sin confirmar. La Tarea 1 pregunta por ella."],
+["Cardiología","Control de rutina reservado el viernes 4 de junio de 2027 a las 11:30 AM. Es demasiado tarde para esta decisión, por eso pedimos opinión antes (Tarea 3)."],
+["Evaluación de terapia","Todavía no reservada. La Tarea 4 la reserva."]],
+knowTitle:"Lo que sabemos",mriTitle:"Qué mostró la resonancia",
+mri:["Un desgarro grande de dos tendones en el hombro derecho, de unos 4.2 por 4.5 centímetros. Es un desgarro grande (grande es de 3 a 5 cm).","Algo de cambio muscular: moderado en un músculo, leve en otro. La calidad del músculo ayuda a predecir si una reparación puede sanar.","Desgarros parciales de dos tendones más."],
+unknownTitle:"Lo que todavía no se sabe (cada cirujano debe responder)",
+unknown:["Cuánto se retrajo el tendón","El signo tangente y los grados completos del músculo","El grado de artritis. Todavía no hay radiografía de hombro en los registros","Azúcar en sangre (A1c) y fuerza del corazón (fracción de eyección)","Qué tan alto puede levantar John el brazo hoy, y sus metas principales en sus propias palabras"],
+knowNote:"Estos datos faltantes son exactamente la razón de pedir segundas opiniones antes de cualquier fecha de cirugía. Reparación, reemplazo y terapia son caminos muy distintos, y el correcto depende de estas respuestas.",
+optTitle:"Opciones con números honestos",optIntro:"Ningún estudio incluyó solo a personas mayores de 80 años, así que los números vienen de edades cercanas y pacientes seleccionados. Úselos como guía, no como promesa.",
+options:[
+["1. Rehabilitación supervisada primero","Terapia estructurada por 6 a 12 semanas, luego volver a medir dolor, levantamiento y tareas diarias. En un estudio de 452 personas con desgarros graduales, más del 70% no había necesitado cirugía a los 10 años. Sin anestesia, sin cabestrillo, sin prohibición de manejar. Contrapartida: los desgarros sin reparar pueden crecer con los años y la ganancia de fuerza puede ser modesta."],
+["2. Una inyección de esteroide más terapia","Puede aliviar el dolor por un tiempo corto. Las inyecciones repetidas pueden dañar el tendón y afectar una reparación posterior. Pregunte al cirujano por los tiempos si la cirugía es posible."],
+["3. Reparación artroscópica","Cose el tendón de vuelta al hueso y conserva la articulación natural. A los 80 años o más, cerca de 1 de cada 3 reparaciones muestra un nuevo desgarro en imágenes a los 6 meses, aunque muchas personas igual se sienten mucho mejor. Cabestrillo de 4 a 6 semanas, manejar a menudo a las 6 a 8 semanas para el hombro derecho, recuperación de 6 a 12 meses."],
+["4. Reemplazo inverso de hombro","Reemplaza la articulación para que el músculo del hombro pueda levantar el brazo sin un tendón que funcione. Principalmente para desgarros irreparables con artritis o pérdida mayor de levantamiento. En pacientes seleccionados de 80 años o más: 93% satisfechos, dolor de unos 1.1 de 10, levantamiento de unos 129 grados, eventos adversos 3.5%. Operación más grande, límites de carga de por vida y rotación limitada."]],
+resTitle:"Resúmenes de investigación",resIntro:"Evidencia en lenguaje simple. Toque una fuente para leer más.",
+research:[
+["La terapia y la cirugía pueden ayudar","Para desgarros pequeños a medianos, tanto la fisioterapia como la cirugía mejoran mucho el dolor y la función (evidencia fuerte, guía AAOS 2025).","AAOS OrthoGuidelines 2025","https://www.orthoguidelines.org/topic?id=1051&tab=by_strength"],
+["La terapia primero a menudo evita la cirugía","En el estudio MOON (452 personas, desgarros graduales, 6 a 12 semanas de terapia), más del 70% no había necesitado cirugía a los 10 años.","Kuhn y otros, Journal of Bone and Joint Surgery 2024","http://pubmed.ncbi.nlm.nih.gov/38980920"],
+["Sanar se hace más difícil con la edad","En 1,600 reparaciones revisadas a los 6 meses, el nuevo desgarro fue 25% entre los 70 y 79 años y 34% a los 80 años o más.","Diebold y otros, Journal of Bone and Joint Surgery 2017","https://pubmed.ncbi.nlm.nih.gov/28719559/"],
+["Los adultos mayores reparados a menudo mejoran","A los 70 años o más, el dolor mejoró de 5.5 a 1.3 de 10 en promedio; el nuevo desgarro fue 27.1% entre los que tuvieron imágenes. Eran candidatos quirúrgicos seleccionados.","Altintas y otros, American Journal of Sports Medicine 2020","https://pubmed.ncbi.nlm.nih.gov/31038992/"],
+["Reemplazo inverso después de los 80","Pacientes seleccionados de 80 años o más: 93% satisfechos, dolor de unos 1.1 de 10, levantamiento hacia adelante de unos 129 grados, eventos adversos 3.5%, revisiones 0.8%.","Journal of Shoulder and Elbow Surgery, estudio 80+","https://www.jshoulderelbow.org/article/S1058-2746(21)00826-0/fulltext"],
+["Las complicaciones graves son poco comunes","En 11,314 reparaciones, las complicaciones a 30 días fueron 1.3%, infección 0.56%, reingreso 1.16%. Tener más de 65 años aumentó el riesgo, por eso importa el plan del corazón y las medicinas.","Arthroscopy, análisis de base nacional","https://pubmed.ncbi.nlm.nih.gov/29305290/"],
+["Muchos desgarros no causan síntomas","Cerca del 40% de las personas mayores de 75 años tiene un desgarro completo sin síntomas. Un desgarro en la resonancia por sí solo no significa que haga falta cirugía.","Frontiers in Public Health 2023","https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2022.1060700/full"]],
+qTitle:"Preguntas para los médicos",qIntro:"Haga estas preguntas en cada segunda opinión. Escriba las respuestas en Notas.",
+questions:["Muéstrenos en la resonancia: ¿qué tendones, qué tamaño, cuánto se retrajo, calidad del músculo, grado de artritis?","¿El desgarro es reparable, dudoso o irreparable? ¿Por qué?","¿Cuáles son todos los caminos razonables: terapia, inyección, reparación, reemplazo?","¿Qué pasa si esperamos 6 a 12 semanas y probamos terapia supervisada primero? ¿Qué se podría perder?","¿Cuántas reparaciones y reemplazos inversos hace al año en pacientes mayores de 80 años?","Para un desgarro como este a la edad de John, ¿qué tasa de nuevo desgarro cita usted?","¿Cuáles son los riesgos personales de John con su condición del corazón y sus medicinas? ¿Quién da el plan de medicinas?","¿Cuánto tiempo con cabestrillo? ¿Cuándo puede manejar? ¿Qué límites de carga y por cuánto tiempo?","Él usa andador o bastón. ¿Cuál es el plan seguro de movilidad durante las semanas de cabestrillo?","¿Qué apoyo en casa y transporte necesitaremos, semana a semana?","¿Qué cambio debe hacernos llamarle antes?","¿Pondrá su recomendación y calificaciones por escrito para la familia?"],
+careTitle:"Plan de cuidado y transporte",
+care:["Cada camino incluye apoyo programado y transporte. John nunca tendrá que manejar la recuperación solo, y no se espera que Gutty lo levante o lo sostenga físicamente.","Camino de terapia: sesiones supervisadas programadas con transporte organizado (Gutty o Uber), ejercicios en casa según indique el terapeuta, nueva medición a las 6 y 12 semanas.","Camino de reparación o reemplazo: cabestrillo de 4 a 6 semanas, ayuda diaria en casa las primeras 1 a 2 semanas, ayuda para manejar unas 6 semanas, terapia 1 a 2 veces por semana por unos 3 meses.","Antes de cualquier cirugía: probar el plan de movilidad con cabestrillo usando el andador o bastón, organizar transporte y ayuda en casa, y confirmar a quién llamar de día o de noche.","Pregunte en cada oficina por intérpretes de español, lugares de terapia cerca de casa y costos por visita antes de reservar."],
+bringTitle:"Qué llevar a las citas",bringIntro:"Matias envía los registros y las imágenes de la resonancia directamente a las oficinas. John y Gutty solo llevan esto:",
+bring:["Tarjetas del seguro","Identificación con foto","Lista de medicinas (los nombres bastan; lleve los frascos si no está seguro)","Esta guía en el teléfono, abierta en Preguntas para los médicos","Lentes y audífonos, teléfono cargado","Andador o bastón, como siempre"],
+bringNote:"Si una oficina pide registros o imágenes, avise a Matias. Él los envía. No necesita cargar discos.",
+notesTitle:"Notas y preguntas",notesIntro:"Escriba aquí lo que sea: preguntas, respuestas de los médicos, cómo se siente el hombro. Las notas se guardan en este teléfono. Toque el botón verde para enviarlas a Matias por WhatsApp (elija a Matias en WhatsApp).",
+notesLabel:"Sus notas",sendWa:"Enviar notas a Matias por WhatsApp",saved:"Guardado en este teléfono."}
+};
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function list(a){return "<ul>"+a.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"}
+function olist(a){return "<ol>"+a.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ol>"}
+function audioBtn(id,file){return '<button class="bigbtn audiobtn" data-audio="'+id+'" data-file="assets/'+file+'">'+(playingId===id?T[lang].playing:T[lang].play)+"</button>"}
+function noteBox(key){return '<label>'+esc(T[lang].notesLabel)+'</label><textarea data-note="'+key+'" placeholder="…">'+esc(notes[key]||"")+'</textarea><p class="src">'+esc(T[lang].saved)+"</p>"}
+
+function render(){
+var t=T[lang];document.documentElement.lang=lang;
+document.getElementById("btnEn").setAttribute("aria-pressed",lang==="en");
+document.getElementById("btnEs").setAttribute("aria-pressed",lang==="es");
+document.documentElement.style.fontSize=scale+"px";
+document.getElementById("foot").textContent=t.foot;
+var h="";
+if(section!=="start")h+='<button class="back" data-go="start">'+esc(t.back)+"</button>";
+if(section==="start"){
+h+="<h1>"+esc(t.startTitle)+"</h1><p>"+esc(t.startIntro)+"</p>";
+h+='<div class="card next"><h2>'+esc(t.nextTitle)+"</h2><p>"+esc(t.nextBody)+'</p><button class="bigbtn call" data-go="tasks">'+esc(t.nextBtn)+"</button></div>";
+h+="<h2>"+esc(t.menu)+"</h2>"+t.menuItems.map(function(m){return '<button class="bigbtn" data-go="'+m[0]+'">'+esc(m[1])+"<small>"+esc(m[2])+"</small></button>"}).join("");
+}else if(section==="today"){
+h+="<h1>"+esc(t.todayTitle)+"</h1><p>"+esc(t.todayDate)+"</p>"+audioBtn("today","today-"+lang+".mp3");
+h+="<h2>"+esc(t.todayStandTitle)+"</h2><p>"+esc(t.todayIntro)+'</p><div class="card">'+list(t.today)+"</div>";
+h+="<h2>"+esc(t.todayNextTitle)+'</h2><div class="card">'+olist(t.todayNext)+"</div>";
+h+='<div class="card next"><h2>'+esc(t.todayStepTitle)+"</h2><p>"+esc(t.todayStep)+"</p></div>";
+h+="<h2>"+esc(t.todayNoteTitle)+"</h2><p>"+esc(t.todayNote)+"</p>";
+h+='<div class="card danger"><h2>'+esc(t.redTitle)+"</h2>"+list(t.red)+"</div>"+noteBox("today");
+}else if(section==="best"){
+h+="<h1>"+esc(t.bestTitle)+"</h1>"+audioBtn("best","best-"+lang+".mp3")+'<div class="card">'+list(t.best)+"</div>";
+h+='<div class="card next"><h2>'+esc(t.gatesTitle)+"</h2>"+list(t.gates)+"<p><strong>"+esc(t.bestNote)+"</strong></p></div>"+noteBox("best");
+}else if(section==="tasks"){
+var done=t.tasks.filter(function(_,i){return checks[i]}).length;
+h+="<h1>"+esc(t.tasksTitle)+"</h1><p>"+esc(t.tasksIntro)+'</p><p class="progress">'+esc(t.progress(done,t.tasks.length))+"</p>";
+h+=t.tasks.map(function(k,i){return '<div class="card task'+(checks[i]?" done":"")+'"><input type="checkbox" data-check="'+i+'" '+(checks[i]?"checked":"")+' aria-label="Done"><div><h3>'+(i+1)+". "+esc(k.t)+'</h3><p><strong>'+esc(t.say)+'</strong></p><p class="script">“'+esc(k.s)+'”</p>'+(k.p?'<a class="bigbtn call" href="tel:+1'+k.p.replace(/-/g,"")+'">'+esc(t.call)+" "+k.p+"</a>":"")+"</div></div>"}).join("");
+h+=noteBox("tasks");
+}else if(section==="contacts"){
+h+="<h1>"+esc(t.contactsTitle)+"</h1><p>"+esc(t.contactsIntro)+"</p>"+t.contacts.map(function(c){return '<div class="card"><h3>'+esc(c[0])+"</h3><p>"+esc(c[1])+'</p><a class="bigbtn call" href="tel:+1'+c[2].replace(/-/g,"")+'">'+esc(t.call)+" "+c[2]+"</a></div>"}).join("");
+}else if(section==="appointments"){
+h+="<h1>"+esc(t.apptTitle)+"</h1>"+t.appt.map(function(a){return '<div class="card"><h3>'+esc(a[0])+"</h3><p>"+esc(a[1])+"</p></div>"}).join("")+noteBox("appointments");
+}else if(section==="know"){
+h+="<h1>"+esc(t.knowTitle)+"</h1><h2>"+esc(t.mriTitle)+'</h2><div class="card">'+list(t.mri)+"</div><h2>"+esc(t.unknownTitle)+'</h2><div class="card warn">'+list(t.unknown)+"</div><p>"+esc(t.knowNote)+"</p>"+noteBox("know");
+}else if(section==="options"){
+h+="<h1>"+esc(t.optTitle)+"</h1><p>"+esc(t.optIntro)+"</p>"+t.options.map(function(o){return '<div class="card"><h3>'+esc(o[0])+"</h3><p>"+esc(o[1])+"</p></div>"}).join("")+noteBox("options");
+}else if(section==="research"){
+h+="<h1>"+esc(t.resTitle)+"</h1><p>"+esc(t.resIntro)+"</p>"+t.research.map(function(r){return '<div class="card"><h3>'+esc(r[0])+"</h3><p>"+esc(r[1])+'</p><p class="src">Source / Fuente: <a href="'+r[3]+'" target="_blank" rel="noopener">'+esc(r[2])+"</a></p></div>"}).join("");
+}else if(section==="questions"){
+h+="<h1>"+esc(t.qTitle)+"</h1><p>"+esc(t.qIntro)+"</p><div class=\"card\">"+list(t.questions)+"</div>"+noteBox("questions");
+}else if(section==="care"){
+h+="<h1>"+esc(t.careTitle)+'</h1><div class="card">'+list(t.care)+"</div>"+noteBox("care");
+}else if(section==="bring"){
+h+="<h1>"+esc(t.bringTitle)+"</h1><p>"+esc(t.bringIntro)+'</p><div class="card">'+list(t.bring)+"</div><p><strong>"+esc(t.bringNote)+"</strong></p>";
+}else if(section==="notes"){
+h+="<h1>"+esc(t.notesTitle)+"</h1><p>"+esc(t.notesIntro)+"</p>"+noteBox("main");
+var all=Object.keys(notes).filter(function(k){return notes[k]}).map(function(k){return notes[k]}).join("\n\n");
+h+='<a class="bigbtn call" id="waBtn" href="https://wa.me/?text='+encodeURIComponent(all||"")+'" target="_blank" rel="noopener">'+esc(t.sendWa)+"</a>";
+}
+document.getElementById("app").innerHTML=h;
+bind();
+}
+function go(s,push){section=s;if(push!==false)history.pushState({s:s},"","#"+s);render();window.scrollTo(0,0)}
+function bind(){
+document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-go"))}});
+document.querySelectorAll("[data-check]").forEach(function(c){c.onchange=function(){checks[c.getAttribute("data-check")]=c.checked;store.set("checks",checks);render()}});
+document.querySelectorAll("[data-note]").forEach(function(n){n.oninput=function(){notes[n.getAttribute("data-note")]=n.value;store.set("notes",notes);var w=document.getElementById("waBtn");if(w){var all=Object.keys(notes).filter(function(k){return notes[k]}).map(function(k){return notes[k]}).join("\n\n");w.href="https://wa.me/?text="+encodeURIComponent(all)}}});
+document.querySelectorAll("[data-audio]").forEach(function(b){b.onclick=function(){
+var id=b.getAttribute("data-audio");
+if(audio&&playingId===id){audio.pause();playingId=null;render();return}
+if(audio)audio.pause();
+audio=new Audio(b.getAttribute("data-file"));playingId=id;
+audio.onended=function(){playingId=null;render()};
+audio.play();render();
+}});
+}
+document.getElementById("btnEn").onclick=function(){lang="en";store.set("lang",lang);if(audio){audio.pause();playingId=null}render()};
+document.getElementById("btnEs").onclick=function(){lang="es";store.set("lang",lang);if(audio){audio.pause();playingId=null}render()};
+document.getElementById("btnPlus").onclick=function(){scale=Math.min(28,scale+2);store.set("scale",scale);render()};
+document.getElementById("btnMinus").onclick=function(){scale=Math.max(16,scale-2);store.set("scale",scale);render()};
+window.onpopstate=function(e){section=(e.state&&e.state.s)||"start";render();window.scrollTo(0,0)};
+var startHash=(location.hash||"").replace("#","");
+if(startHash&&T.en.menuItems.some(function(m){return m[0]===startHash}))section=startHash;
+history.replaceState({s:section},"","#"+section);
+render();
+</script>
+</body>
+</html>
